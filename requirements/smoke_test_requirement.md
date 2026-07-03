@@ -1,60 +1,50 @@
 # Smoke Test Requirement
 
 ## Goal
-Run the SVM smoke test from this workspace and confirm the dashboard provider setup is usable end to end.
-
-## Workspace
-Work in the workspace selected by OpenHands. For this deployment, the expected host workspace is:
-
-/home/shengzhe/dashboard/auto_research_dashboard/workspace
-
-Start by reading:
-
-- AGENTS.md
-- requirements/smoke_test_requirement.md
+Implement and run a custom two-layer MLP training smoke test on the California housing dataset, then confirm the dashboard provider setup is usable end to end.
 
 ## Required Task
-Run the existing SVM training smoke test script:
+Create the training code inside the active task workspace. Do not expect a pre-existing training script.
 
-scripts/svm_smoke_test/train.py
+The implementation must:
+
+- use the California housing dataset from `sklearn.datasets.fetch_california_housing`
+- implement a custom NumPy two-layer MLP for regression, such as `Linear -> ReLU -> Linear`
+- avoid `sklearn.neural_network.MLPRegressor`, PyTorch, TensorFlow, or other high-level neural-network trainers
+- train for a fixed epoch count without early stopping; use 80 epochs unless there is a runtime blocker
+- standardize input features and train/test split deterministically with seed 42
+- log one W&B point per epoch
+- create a concise markdown report after training
 
 Use the W&B project:
 
-auto-research-smoke-test
+auto-research-mlp-smoke-test
 
-The run must log these metrics to W&B:
+The W&B run must log these epoch-level metrics:
 
-- accuracy
-- f1_macro
-- train_time_sec
-
-## Credentials
-Do not ask the user for tokens.
-Do not print tokens.
-Do not write tokens into files.
-
-Use runtime-provided environment variables or OpenHands secrets:
-
-- WANDB_API_KEY
-- WANDB_ENTITY, if configured
-- WANDB_PROJECT
-- LINEAR_API_KEY, if Linear updates are available
-- GITHUB_TOKEN, if GitHub access is needed
-
-If a required secret is missing, stop and report only the missing secret name. Never reveal any token value.
+- train/loss
+- val/loss
+- val/rmse
+- val/mae
+- val/r2
+- train/train_time_sec
 
 ## Expected Output
 Create this report file:
 
-reports/svm_smoke_test_report.md
+reports/mlp_california_housing_smoke_test_report.md
 
 The report must include:
 
-- script path used
+- code path used
 - W&B project
 - W&B run URL if available
-- accuracy
-- f1_macro
+- dataset name
+- model architecture
+- epochs completed
+- val_rmse
+- val_mae
+- val_r2
 - train_time_sec
 - whether Linear update was possible
 - any blocker encountered
@@ -62,8 +52,9 @@ The report must include:
 ## Acceptance Criteria
 The task is complete only when:
 
-- the script finishes successfully
+- the training code is implemented by the agent in the active task workspace
+- the code finishes successfully
 - a W&B run exists
-- the three required metrics are logged
-- reports/svm_smoke_test_report.md exists
+- W&B shows one logged point per epoch for the required metrics
+- reports/mlp_california_housing_smoke_test_report.md exists
 - no token appears in stdout, reports, artifacts, or comments
